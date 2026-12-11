@@ -67,13 +67,13 @@ subprojects {
 // list the launcher reads) and SHA256SUMS.txt (what every file is checked against). See SPEC.md.
 tasks.register('catalogue') {
 	group = 'build'
-	description = 'Builds every addon, adds the Kairo parts from libs/parts/, and writes the release folder: jars, icons, addons.json and SHA256SUMS.txt.'
+	description = 'Builds every addon, adds the Kairo parts from libs/parts/, and writes the release folder: jars, icons, previews, addons.json and SHA256SUMS.txt.'
 	dependsOn subprojects.collect { "${it.path}:build" }
 
 	def entries = subprojects.collect { sub ->
 		def info = new JsonSlurper().parse(sub.file('addon.json'))
 		[info: info, jar: sub.layout.buildDirectory.file("libs/kairo-addon-${info.id}-${info.version}.jar").get().asFile,
-		 icon: sub.file('icon.png'), part: false]
+		 icon: sub.file('icon.png'), preview: sub.file('preview.jpg'), part: false]
 	}
 	// Kairo parts (SPEC.md, "Kairo parts"): built in Mordsome/Kairo and published on Kairo's own release. Put those
 	// jars, and that release's SHA256SUMS.txt, in libs/parts/ (CI does this). -PallowMissingParts leaves a missing one
@@ -82,7 +82,7 @@ tasks.register('catalogue') {
 	entries += file('addons').listFiles().findAll { new File(it, 'addon.json').exists() }.collect { dir ->
 		def info = new JsonSlurper().parse(new File(dir, 'addon.json'))
 		info.from == 'kairo-release' ? [info: info, jar: new File(partsDir, "kairo-addon-${info.id}-${info.version}.jar"),
-										 icon: new File(dir, 'icon.png'), part: true] : null
+										 icon: new File(dir, 'icon.png'), preview: new File(dir, 'preview.jpg'), part: true] : null
 	}.findAll { it != null }
 	def allowMissingParts = providers.gradleProperty('allowMissingParts').isPresent()
 	def outDir = layout.buildDirectory.dir('release').get().asFile
@@ -154,6 +154,16 @@ tasks.register('catalogue') {
 				def iconOut = new File(outDir, "${info.id}.png")
 				iconOut.bytes = e.icon.bytes
 				entry.icon = iconOut.name
+			}
+			// The preview picture (SPEC.md): a real in-game JPEG, 16:9, at most 2 MB.
+			if (e.preview.exists()) {
+				def bytes = e.preview.bytes
+				if (bytes.length > 2 * 1024 * 1024 || bytes.length < 3 || (bytes[0] & 0xff) != 0xff || (bytes[1] & 0xff) != 0xd8) {
+					throw new GradleException("Addon '${info.id}': preview.jpg must be a JPEG of at most 2 MB")
+				}
+				def previewOut = new File(outDir, "${info.id}-preview.jpg")
+				previewOut.bytes = bytes
+				entry.preview = previewOut.name
 			}
 			listed << entry
 		}

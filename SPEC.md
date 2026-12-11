@@ -69,7 +69,7 @@ published on Kairo's own release (listed in that release's `SHA256SUMS.txt`); th
 its `addon.json` and icon and takes the jar from there. Kairo Void has Animations and Combat Effects built in; Music is
 an addon in both editions.
 
-In this repository a part is a folder in `addons/` with only `addon.json` and `icon.png`, and `"from": "kairo-release"`
+In this repository a part is a folder in `addons/` with only `addon.json`, `icon.png` and `preview.jpg`, and `"from": "kairo-release"`
 in its `addon.json`; its `kairo` field is the one exact Kairo version (`"0.5.0"`). `./gradlew catalogue` takes its jar
 from `libs/parts/` (CI puts the part jars and Kairo's `SHA256SUMS.txt` there from the same Kairo release it builds
 against), checks it against that `SHA256SUMS.txt` and its own `fabric.mod.json` (id, version, part and Kairo version),
@@ -125,6 +125,25 @@ don't need do not raise it (`unlock`, `hudLook` and `homeMenu` came in Kairo 0.4
 says `"kairo": ">=0.4.0"`, which keeps it off older Kairo). More sockets (ring styles, main menu styles, Visuals cards) will be added as addons need
 them.
 
+### Previews (since Kairo 0.5.0)
+
+Every mod and every Visuals tab an addon adds MUST have a preview, by the same rules as Kairo's own:
+
+- **A real picture** for anything that changes the world or the screen (a filter, the sky, a menu, a HUD look):
+  `AddonRegistrar.picture(id)` shows `assets/kairo/pictures/addon/<addon id>/<id>.jpg` from the addon's jar (a tab's
+  name lower-cased, spaces as `_`). An in-game JPEG, 16:9, 1280 x 720 or 1920 x 1080, with the HUD hidden, taken in a
+  plain survival world. Never a Mojang image on its own (a texture, a sound), and nothing drawn to look like the game.
+- **Live 3D only for 3D things** (a block, an item, the player, a mob): `AddonRegistrar.scene(modId, ...)`, a
+  `PreviewScene` on Kairo's turning stage.
+- **Live 2D** for a HUD mod (Kairo draws HUD mods' own samples by itself) or anything that is best shown drawn the
+  way it is in game: `AddonRegistrar.preview(id, Previewable)`.
+
+A preview that throws is hidden (and logged once) instead of breaking the menu. A missing picture is logged and the
+mod shows no preview.
+
+The addon itself also has a picture for the launcher: `preview.jpg` in its folder, listed as `preview` in the
+catalogue (see 4).
+
 ## 4. Releases of this repository: the catalogue
 
 Every release of `Mordsome/KairoAddons` holds **every** current addon, so the newest release is always the whole
@@ -135,6 +154,7 @@ catalogue. `./gradlew catalogue` builds its files into `build/release/`:
 | `addons.json` | The catalogue: the list below. |
 | `kairo-addon-<id>-<version>.jar` | One per addon (for a Kairo part, the jar from Kairo's release, unchanged). |
 | `<id>.png` | The addon's icon, 256 x 256 (optional). |
+| `<id>-preview.jpg` | The addon's preview picture (optional): `preview.jpg` from its folder. |
 | `SHA256SUMS.txt` | `sha256sum` lines for every other file in the release, `addons.json` included. |
 | `SHA256SUMS.txt.sig` | Optional: Mordsome's signature over `SHA256SUMS.txt`, the same scheme Kairo's releases use. |
 
@@ -154,6 +174,7 @@ catalogue. `./gradlew catalogue` builds its files into `build/release/`:
       "sha256": "<64 hex characters>",
       "size": 30732,
       "icon": "plastic-menus.png",
+      "preview": "plastic-menus-preview.jpg",
       "editions": ["kairo", "void"],
       "api": 1,
       "kairo": ">=0.3.0",
@@ -172,7 +193,10 @@ catalogue. `./gradlew catalogue` builds its files into `build/release/`:
   `fun` (playful extras) or `tools` (useful helpers). A reader that doesn't know a group lists it under "Other"; a
   missing group means `other`. Groups are shown in this order: Themes, Effects, Fun, Tools, Other.
 - `conflicts`: ids of addons this one doesn't go together with (see 2). Counts both ways. May be missing (none).
-- `icon`, `group`, `conflicts` and `tags` may be missing. Unknown fields MUST be ignored, so the catalogue can grow.
+- `preview`: a picture of the addon in use, shown big in the launcher's Addons page. A real in-game screenshot, 16:9
+  (1280 x 720 or 1920 x 1080), JPEG, at most 2 MB, listed in `SHA256SUMS.txt` like every other file. A reader that
+  can't check it, or gets anything but a PNG or JPEG, shows a plain placeholder instead. Since addons-2.
+- `icon`, `preview`, `group`, `conflicts` and `tags` may be missing. Unknown fields MUST be ignored, so the catalogue can grow.
 - A catalogue with a `schema` the reader doesn't know MUST be treated as "no catalogue" (keep what is installed, offer
   nothing new).
 

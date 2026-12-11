@@ -69,12 +69,13 @@ Each addon is one folder in `addons/`:
 addons/plastic-menus/
   addon.json                      its id, name, version, texts, editions and what it needs
   icon.png                        256 x 256, shown by the launcher
+  preview.jpg                     the addon in use: a 16:9 in-game picture for the launcher's Addons page
   src/main/java/...               the code: one class implementing dev.mordo.kairo.api.KairoAddon
   src/main/resources/fabric.mod.json   filled in from addon.json when it is built
 ```
 
-A Kairo part (Animations, Combat Effects, Music) has only `addon.json` (with `"from": "kairo-release"`) and `icon.png`
-here; its code and jar come from Mordsome/Kairo (see SPEC.md).
+A Kairo part (Animations, Combat Effects, Music) has only `addon.json` (with `"from": "kairo-release"`), `icon.png`
+and `preview.jpg` here; its code and jar come from Mordsome/Kairo (see SPEC.md).
 
 To try an addon in a Kairo development run, from Kairo's own source folder:
 

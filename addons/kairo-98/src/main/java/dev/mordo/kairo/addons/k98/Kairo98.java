@@ -19,6 +19,12 @@ public final class Kairo98 implements KairoAddon {
 		kairo.hudLook(theme);
 		kairo.homeMenu(new StartMenu(theme));
 		kairo.visualsTab("Kairo 98", Icon.GRID, theme.tabSettings());
+		// The tab's preview: a real picture of the desktop (Kairo 0.5.0 and later; older Kairo has no such socket).
+		try {
+			kairo.picture("Kairo 98");
+		} catch (LinkageError olderKairo) {
+			// No previews before Kairo 0.5.0.
+		}
 	}
 
 	/**
