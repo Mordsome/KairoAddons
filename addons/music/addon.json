@@ -1,0 +1,14 @@
+{
+  "id": "music",
+  "name": "Music",
+  "version": "2.5.0",
+  "summary": "Now Playing, the Music Visualiser and music emotes.",
+  "description": "Shows the song you're playing on your PC (title, artist, cover, a progress bar), a visualiser that moves to it, and two music emotes that dance to your own songs. Your old settings come back as they were. Windows only for Now Playing and the visualiser. Each version goes with one Kairo version. Works on Kairo and Kairo Void.",
+  "editions": ["kairo", "void"],
+  "api": 1,
+  "kairo": "0.5.0",
+  "minecraft": "~26.3",
+  "group": "fun",
+  "from": "kairo-release",
+  "tags": ["music", "hud", "emotes"]
+}

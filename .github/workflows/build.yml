@@ -1,6 +1,7 @@
 name: Build
 
-# Builds every addon on each push and pull request, against the newest Kairo release.
+# Builds every addon on each push and pull request, against the newest Kairo release, and takes the Kairo parts
+# (Animations, Combat Effects, Music) from that same release.
 # Pushing a tag addons-<number> (for example addons-1) also makes a DRAFT release with every addon's jar and icon,
 # addons.json and SHA256SUMS.txt (see SPEC.md). The launcher only reads a release once it is published by hand.
 
@@ -27,14 +28,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch Kairo's jar (addons are compiled against it)
+      - name: Fetch Kairo's jar (addons are compiled against it) and the Kairo parts (see SPEC.md)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p libs kairo-release
-          gh release download --repo Mordsome/Kairo --dir kairo-release --pattern 'kairo-[0-9]*.jar' --pattern 'SHA256SUMS.txt'
+          mkdir -p libs/parts kairo-release
+          gh release download --repo Mordsome/Kairo --dir kairo-release --pattern 'kairo-[0-9]*.jar' --pattern 'kairo-addon-*.jar' --pattern 'SHA256SUMS.txt'
           (cd kairo-release && sha256sum --check --ignore-missing SHA256SUMS.txt)
           cp kairo-release/kairo-[0-9]*.jar libs/
+          # Animations, Combat Effects and Music are built in Mordsome/Kairo: the catalogue lists them from these jars
+          # and checks them against the same SHA256SUMS.txt.
+          cp kairo-release/kairo-addon-*.jar kairo-release/SHA256SUMS.txt libs/parts/
 
       - name: Build every addon and the catalogue
         run: ./gradlew catalogue
