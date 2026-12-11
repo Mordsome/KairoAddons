@@ -67,24 +67,69 @@ subprojects {
 // list the launcher reads) and SHA256SUMS.txt (what every file is checked against). See SPEC.md.
 tasks.register('catalogue') {
 	group = 'build'
-	description = 'Builds every addon and writes the release folder: jars, icons, addons.json and SHA256SUMS.txt.'
+	description = 'Builds every addon, adds the Kairo parts from libs/parts/, and writes the release folder: jars, icons, addons.json and SHA256SUMS.txt.'
 	dependsOn subprojects.collect { "${it.path}:build" }
 
 	def entries = subprojects.collect { sub ->
 		def info = new JsonSlurper().parse(sub.file('addon.json'))
 		[info: info, jar: sub.layout.buildDirectory.file("libs/kairo-addon-${info.id}-${info.version}.jar").get().asFile,
-		 icon: sub.file('icon.png')]
+		 icon: sub.file('icon.png'), part: false]
 	}
+	// Kairo parts (SPEC.md, "Kairo parts"): built in Mordsome/Kairo and published on Kairo's own release. Put those
+	// jars, and that release's SHA256SUMS.txt, in libs/parts/ (CI does this). -PallowMissingParts leaves a missing one
+	// out, for a local test build only: a real release must hold every addon.
+	def partsDir = file('libs/parts')
+	entries += file('addons').listFiles().findAll { new File(it, 'addon.json').exists() }.collect { dir ->
+		def info = new JsonSlurper().parse(new File(dir, 'addon.json'))
+		info.from == 'kairo-release' ? [info: info, jar: new File(partsDir, "kairo-addon-${info.id}-${info.version}.jar"),
+										 icon: new File(dir, 'icon.png'), part: true] : null
+	}.findAll { it != null }
+	def allowMissingParts = providers.gradleProperty('allowMissingParts').isPresent()
 	def outDir = layout.buildDirectory.dir('release').get().asFile
 
 	doLast {
 		def sha256 = { File f ->
 			MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
 		}
+		// A part's jar must be the one on Kairo's release (its SHA256SUMS.txt) and say it is this part, at this
+		// version, for this Kairo.
+		def partSums = new File(partsDir, 'SHA256SUMS.txt')
+		def checkPart = { Map e ->
+			def info = e.info
+			File jar = e.jar
+			if (!jar.exists()) {
+				if (allowMissingParts) {
+					println "WARNING: Kairo part '${info.id}' left out: no ${jar.name} in libs/parts/ (-PallowMissingParts)"
+					return false
+				}
+				throw new GradleException("Kairo part '${info.id}': put ${jar.name} from Kairo's release (and its SHA256SUMS.txt) in libs/parts/")
+			}
+			if (partSums.exists()) {
+				def line = partSums.readLines().find { it.trim().endsWith(' ' + jar.name) || it.trim().endsWith('*' + jar.name) }
+				if (line == null) {
+					throw new GradleException("Kairo part '${info.id}': ${jar.name} isn't in libs/parts/SHA256SUMS.txt")
+				}
+				if (!line.trim().split(/\s+/)[0].equalsIgnoreCase(sha256(jar))) {
+					throw new GradleException("Kairo part '${info.id}': ${jar.name} doesn't match libs/parts/SHA256SUMS.txt")
+				}
+			} else {
+				println "WARNING: no libs/parts/SHA256SUMS.txt: Kairo part '${info.id}' isn't checked against Kairo's release"
+			}
+			def mod = new java.util.zip.ZipFile(jar).withCloseable { zip ->
+				def entry = zip.getEntry('fabric.mod.json')
+				entry == null ? null : new JsonSlurper().parse(zip.getInputStream(entry))
+			}
+			def part = mod?.custom?.get('kairo:part')
+			if (mod == null || mod.id != "kairo-addon-${info.id}" || mod.version != info.version || part?.id != info.id || part?.kairo != info.kairo) {
+				throw new GradleException("Kairo part '${info.id}': ${jar.name} says id ${mod?.id}, version ${mod?.version}, " +
+					"part ${part?.id} for Kairo ${part?.kairo}; addon.json expects kairo-addon-${info.id} ${info.version} for Kairo ${info.kairo}")
+			}
+			return true
+		}
 		outDir.deleteDir()
 		outDir.mkdirs()
 		def listed = []
-		entries.sort { it.info.id }.each { e ->
+		entries.findAll { !it.part || checkPart(it) }.sort { it.info.id }.each { e ->
 			def info = e.info
 			def jarOut = new File(outDir, e.jar.name)
 			jarOut.bytes = e.jar.bytes

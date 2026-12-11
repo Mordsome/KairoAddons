@@ -58,18 +58,54 @@ Rules for every addon (MUST):
 These rules are what makes any set of addons work together: each one only adds entries to lists, and where only one
 entry can be in use at a time (the menu look), Kairo shows a chooser.
 
+### Kairo parts (since Kairo 0.5.0)
+
+Three addons are **Kairo parts**: Animations, Combat Effects and Music. They are built in Mordsome/Kairo, not here, and
+are the one exception to rule 1: a part may use Kairo's internals and its own mixins, because it is Kairo's own code.
+That ties each part to **one Kairo version**: it says which in `custom.kairo:part.kairo` (`"0.5.0"`), and with any
+other Kairo its mixins don't apply and Kairo skips it with a toast, so the game always starts. A part's version is
+`2.<Kairo minor>.<Kairo patch>` (Kairo 0.5.0's are 2.5.0), always above the old unlock-only 1.0.0. Its jar is
+published on Kairo's own release (listed in that release's `SHA256SUMS.txt`); this repository's catalogue lists it with
+its `addon.json` and icon and takes the jar from there. Kairo Void has Animations and Combat Effects built in; Music is
+an addon in both editions.
+
+In this repository a part is a folder in `addons/` with only `addon.json` and `icon.png`, and `"from": "kairo-release"`
+in its `addon.json`; its `kairo` field is the one exact Kairo version (`"0.5.0"`). `./gradlew catalogue` takes its jar
+from `libs/parts/` (CI puts the part jars and Kairo's `SHA256SUMS.txt` there from the same Kairo release it builds
+against), checks it against that `SHA256SUMS.txt` and its own `fabric.mod.json` (id, version, part and Kairo version),
+and lists it like any other addon. Because a part goes with one Kairo version, every Kairo release that changes the
+parts' version needs a new catalogue release, made after that Kairo release is out.
+
 ## 3. The sockets (inside Kairo)
 
 Package `dev.mordo.kairo.api`, version **1** (`Addons.API_VERSION`), in Kairo 0.3.0 and later:
 
 | Socket | What it adds |
 |---|---|
-| `AddonRegistrar.menuLook(MenuLook)` | A look for the menus: how panels, ring segments and the backdrop are drawn, and since Kairo 0.4.0 every control too (buttons, cards, fields, tabs, popups, toasts, Minecraft's own buttons). The player picks one in Visuals; a look seen for the first time is picked once. A look can have its own options. Since Kairo 0.4.0 a look may also ask for a text colour (`textColor`, for light surfaces), draw a desktop behind the main menu (`desktop`), and repaint Minecraft's own GUI images (`repaints`, `repaint`): Kairo reads each image from the game, the look changes its pixels, and Kairo keeps the result in a resource pack it writes itself, so no Mojang image is ever shipped in an addon. Inventory glass and the Hotbar mod step aside while such a look is in use. A look can also have window buttons (`windowButton`: Kairo closes the menu or makes it fill the screen), and its own loading screen (`loadingBackground`, `loading`; drawn with plain filled rectangles only, since the first loading screen comes before any shaders or fonts). A change of the look's colours that repaints the same images is written straight to the GPU, without a reload. |
+| `AddonRegistrar.menuLook(MenuLook)` | A look for the menus: how panels, ring segments and the backdrop are drawn, and since Kairo 0.4.0 every control too (buttons, cards, fields, tabs, popups, toasts, Minecraft's own buttons). The player picks one in Visuals; a look seen for the first time is picked once. A look can have its own options. Since Kairo 0.4.0 a look may also ask for a text colour (`textColor`, for light surfaces), draw a desktop behind the main menu (`desktop`), and repaint Minecraft's own GUI images (`repaints`, `repaint`): Kairo reads each image from the game, the look changes its pixels, and Kairo keeps the result in a resource pack it writes itself, so no Mojang image is ever shipped in an addon. Inventory glass and the Hotbar mod step aside while such a look is in use. A look can also have window buttons (`windowButton`: Kairo closes the menu or makes it fill the screen), and its own loading screen (`loadingBackground`, `loading`; drawn with plain filled rectangles only, since the first loading screen comes before any shaders or fonts). A change of the look's colours that repaints the same images is written straight to the GPU, without a reload. Since Kairo 0.4.1 a look may also say which text colour goes on each surface (`textColorOn(tint, stroke)`, given the tint and stroke Kairo drew that surface with; 0 keeps `textColor`), so a look can invert some surfaces (a black picked item on light cards) and keep their text readable. Kairo asks for it for every surface it draws through the look, the ring and Minecraft's own buttons included. |
 | `AddonRegistrar.hudLook(HudLook)` | Kairo 0.4.0 and later. A look for the HUD: how the box behind each HUD mod and each key of Keystrokes is drawn (only the box; text and icons stay the mod's own). A menu look and a HUD look with the **same id** are one **theme**: Visuals → Theme shows it as one picture (drawn live by the look itself) and picking it sets both. One object may implement both interfaces; its options are then saved and listed once. A look seen for the first time is picked once. |
 | `AddonRegistrar.homeMenu(HomeMenu)` | Kairo 0.4.0 and later. A different home for the menu: what Right Shift opens instead of the ring, and where "Back" in every page leads. Kairo gives it the player's ring sections and a search over pages, mods and mod settings (`HomeMenu.Context`), and runs what it picks; the menu only draws and handles input. The player picks it in Visuals → Ring (Right Shift opens); one seen for the first time is picked once. If it throws, the ring takes over until the game restarts. |
 | `AddonRegistrar.visualsTab(String, Icon, List<Setting>)` | Kairo 0.4.0 and later. A tab of the addon's own in Visuals (a card under Interface in Kairo Void) with its options; Kairo saves them. |
 | `AddonRegistrar.mod(Module)` | A mod in the Mods list (a `Module`, or a `HudElement` for the HUD), with its own settings. |
-| `AddonRegistrar.unlock(String)` | Kairo 0.4.0 and later. Turns on a part of plain Kairo that only comes with an addon: `animations` (attack, mining and inspect animations, swing trail, held item looks) or `combat-effects` (hit particles, kill effects, damage numbers, edge flash, sound packs). Without its addon that part's settings are locked to "off" and hidden; the player's own choices are kept. Kairo Void always has every part. |
+| `AddonRegistrar.unlock(String)` | Kairo 0.4 only. Turned on a part of plain Kairo that only came with an addon: `animations` or `combat-effects`. Since Kairo 0.5.0 it does nothing except ask the player to update the old addon: the parts carry their own code (see "Kairo parts" in 2). |
+
+Since Kairo 0.4.1, two more parts of the sockets for looks that react to the player:
+
+- `dev.mordo.kairo.api.Pointer`: where the cursor is (`x()`, `y()`, in GUI pixels) and whether the left button is
+  held (`down()`, with where and when it went down: `downX()`, `downY()`, `downNanos()`), on Kairo's screens and on
+  Minecraft's own. Read-only; a look turns it into its own units with the inverse of `g.pose()`.
+- `Shapes.liquidGlass` and `Shapes.liquidGlassSector` with a `Shapes.LiquidGlass` description (gradient tint, edge
+  line, refraction, edge band, dispersion, rim, light point, glow): glass that bends the blurred world near its
+  edges, with a thin colour fringe and a rim lit from the light point. Without a blurred world (the HUD, or no
+  blur) it is drawn without the bending. It never calls a look.
+
+An addon that uses these says `"kairo": ">=0.4.1"`.
+
+Since Kairo 0.4.2 a menu look may also ask for **click on release** (`MenuLook.clickOnRelease()`, default false):
+while it is in use and says true, a left click on a control (Kairo's controls, the ring's segments and Minecraft's own
+buttons) acts when the button is let go over the same control, and letting go elsewhere cancels it, so the look can
+squish and stretch a held control first. Sliders, text fields, drags, other buttons and keys are unchanged. An addon
+that needs it says `"kairo": ">=0.4.2"`, or offers it only on Kairo 0.4.2 and newer.
 
 Kairo calls each addon's `KairoAddon.register(AddonRegistrar)` once at start-up, after its own mods are registered and
 before settings are loaded. Addons draw with Kairo's own helpers (`render.Shapes`, `render.Colors`, `gui.Theme`,
@@ -97,7 +133,7 @@ catalogue. `./gradlew catalogue` builds its files into `build/release/`:
 | File | What it is |
 |---|---|
 | `addons.json` | The catalogue: the list below. |
-| `kairo-addon-<id>-<version>.jar` | One per addon. |
+| `kairo-addon-<id>-<version>.jar` | One per addon (for a Kairo part, the jar from Kairo's release, unchanged). |
 | `<id>.png` | The addon's icon, 256 x 256 (optional). |
 | `SHA256SUMS.txt` | `sha256sum` lines for every other file in the release, `addons.json` included. |
 | `SHA256SUMS.txt.sig` | Optional: Mordsome's signature over `SHA256SUMS.txt`, the same scheme Kairo's releases use. |

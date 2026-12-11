@@ -11,9 +11,11 @@ pluginManagement {
 
 rootProject.name = 'kairo-addons'
 
-// Every folder in addons/ with an addon.json is one addon.
+// Every folder in addons/ with an addon.json is one addon. Kairo parts ("from": "kairo-release", see SPEC.md) have no
+// sources here: their jar comes from Kairo's own release, so they are not built.
 file('addons').eachDir { dir ->
-	if (new File(dir, 'addon.json').exists()) {
+	def json = new File(dir, 'addon.json')
+	if (json.exists() && new groovy.json.JsonSlurper().parse(json).from != 'kairo-release') {
 		include dir.name
 		project(":${dir.name}").projectDir = dir
 	}

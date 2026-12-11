@@ -7,6 +7,8 @@ run/
 
 # Kairo's jar, which addons are compiled against (download it from Mordsome/Kairo's releases)
 libs/*.jar
+# Kairo parts' jars and their SHA256SUMS.txt (from Kairo's release, see SPEC.md)
+libs/parts/
 
 # editors
 .idea/

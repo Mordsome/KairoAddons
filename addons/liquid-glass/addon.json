@@ -1,0 +1,13 @@
+{
+  "id": "liquid-glass",
+  "name": "Liquid Glass",
+  "version": "1.0.0",
+  "summary": "Glass that bends what's behind it: lit from your cursor, soft gradients, and buttons that stretch while you hold them.",
+  "description": "Turns Kairo's menus into liquid glass. Near their edges, panels and buttons bend the picture behind them like a thick lens, with a thin rainbow fringe; a bright rim and a soft glow follow your cursor; colours are soft gradients instead of flat tints; and a button you hold squishes, stretches and leans towards where you drag, then wobbles back; on Kairo 0.4.2 and newer it acts only when you let go over it, so you can play with it first (drag off to cancel). Kairo's menus and ring, Minecraft's own buttons, a colourful background behind the main menu and the HUD boxes can each be switched on or off, with options for how strongly the glass bends, the rainbow edge, the colours and the cursor effects. Needs Kairo 0.4.1 or newer.",
+  "editions": ["kairo", "void"],
+  "api": 1,
+  "kairo": ">=0.4.1",
+  "minecraft": "~26.3",
+  "group": "themes",
+  "tags": ["themes", "glass", "menus", "hud", "look"]
+}
