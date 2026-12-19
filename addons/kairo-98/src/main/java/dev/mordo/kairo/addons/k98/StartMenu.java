@@ -110,11 +110,14 @@ final class StartMenu implements HomeMenu {
 		if (slide <= 0.01f) {
 			return;
 		}
-		List<Item> items = menu.sections();
-		float rowH = 40;
+		List<Item> items = sections(menu);
+		int ring = ringCount(menu);
+		boolean corners = ring < items.size();
+		// Rows shrink to fit the screen when the corners add many.
+		float rowH = Math.clamp((barY - 40 - (corners ? 12 : 0)) / (items.size() + 1), 26, 40);
 		float band = 30;
 		float mw = 300;
-		float mh = 8 + items.size() * rowH + 12 + rowH + 8;
+		float mh = 8 + items.size() * rowH + (corners ? 12 : 0) + 12 + rowH + 8;
 		float mxPos = 3;
 		float myPos = barY - mh * slide - 1;
 		float a = fade * Math.min(1, slide * 1.5f);
@@ -138,6 +141,11 @@ final class StartMenu implements HomeMenu {
 		float iy = myPos + 8;
 		for (int i = 0; i <= items.size(); i++) {
 			boolean last = i == items.size();
+			if (!last && corners && i == ring) {
+				// A line between the ring's sections and the corners'.
+				Win.edge(g, ix, iy + 4, iw, 3, 1.5f, s.shadow, s.light, a);
+				iy += 12;
+			}
 			if (last) {
 				// A line, then a way out.
 				Win.edge(g, ix, iy + 4, iw, 3, 1.5f, s.shadow, s.light, a);
@@ -170,6 +178,27 @@ final class StartMenu implements HomeMenu {
 		}
 	}
 
+	private static boolean noCorners;
+
+	/** The ring's sections, then (Kairo 0.5.0 and later) the ones in the ring screen's corners. */
+	static List<Item> sections(Context menu) {
+		List<Item> items = new java.util.ArrayList<>(menu.sections());
+		if (!noCorners) {
+			try {
+				items.addAll(menu.corners());
+			} catch (NoSuchMethodError older) {
+				// Kairo 0.4: no corners.
+				noCorners = true;
+			}
+		}
+		return items;
+	}
+
+	/** How many of {@link #sections} are the ring's. */
+	static int ringCount(Context menu) {
+		return menu.sections().size();
+	}
+
 	/** Kairo's mark in the scheme's colours: four little tiles, like the ring's segments. */
 	private static void logo(GuiGraphicsExtractor g, Scheme s, float cx, float cy, float size, float fade) {
 		float half = size / 2;
@@ -188,7 +217,7 @@ final class StartMenu implements HomeMenu {
 	}
 
 	private void run(Context menu, int index) {
-		List<Item> items = menu.sections();
+		List<Item> items = sections(menu);
 		if (index == items.size()) {
 			menu.close();
 		} else if (index >= 0 && index < items.size()) {
@@ -227,7 +256,7 @@ final class StartMenu implements HomeMenu {
 	public boolean charTyped(Context menu, int codepoint) {
 		if (codepoint >= '1' && codepoint <= '9') {
 			int index = codepoint - '1';
-			if (index < menu.sections().size()) {
+			if (index < sections(menu).size()) {
 				run(menu, index);
 				return true;
 			}
@@ -237,7 +266,7 @@ final class StartMenu implements HomeMenu {
 
 	@Override
 	public boolean keyPressed(Context menu, int key, boolean shift, boolean ctrl) {
-		int count = menu.sections().size() + 1;
+		int count = sections(menu).size() + 1;
 		switch (key) {
 			case InputConstants.KEY_UP -> {
 				open = true;

@@ -12,10 +12,8 @@ Every addon works on both editions unless it says otherwise, and any set of addo
 | **Plastic Menus** | A solid, moulded-plastic look for every Kairo menu: no glass, soft 3D edges. Pick the plastic's colour, depth and gloss. |
 | **Animations** | Attack, mining and inspect animations, the swing trail and held item looks. Kairo 0.5.0+; Kairo Void has it built in. |
 | **Themes** | Four themes for all of Kairo: Glass, Minimal, Retro and Neon, on the main menu, the pause menu, the ring, every menu and control, and the HUD. Picked from pictures. Retro's frames come in Minecraft's purple, your colour, gold, green, red or aqua. Kairo 0.4.0+. |
-| **Kairo 98** | All of Kairo as a late-90s desktop: grey bevelled windows with blue title bars, a teal desktop, a taskbar with a Start menu instead of the ring, and Minecraft's own inventories, hotbar, hearts and experience bar to match. Several colour schemes, two HUD box styles, choppy retro hit and mining animations and its own start-up screen, all in a Kairo 98 tab in Visuals. Doesn't go together with Themes, Plastic Menus or Command Bar. Kairo 0.4.0+. |
-| **Overload** | A loud sticker-wall theme: warm paper, thick ink borders, hard shadows and acid-lime accents on every menu, the ring and the HUD, a main menu covered in checker strips, tape, barcodes and warning tags, Minecraft's own inventories, buttons, hotbar and experience bar to match, and its own start-up screen. Pick the accent, how many ornaments (full wall, a few, clean) and the shadow depth. Kairo 0.4.0+. |
-| **Liquid Glass** | Glass that bends what's behind it near its edges, with a thin rainbow fringe, a rim and glow that follow your cursor, soft gradients, and buttons that stretch a little while you hold them. Kairo's menus and ring, Minecraft's buttons, a colourful main menu background and glass HUD boxes can each be switched on or off. Kairo 0.4.1+. |
-| **Command Bar** | Right Shift opens a search bar instead of the ring: your ring sections as big numbered tiles, and type to find any page, mod or setting. Kairo 0.4.0+. |
+| **Kairo 98** | All of Kairo as a late-90s desktop: grey bevelled windows with blue title bars, a teal desktop, a taskbar with a Start menu instead of the ring, and Minecraft's own inventories, hotbar, hearts and experience bar to match. Several colour schemes, two HUD box styles, choppy retro hit and mining animations and its own start-up screen, all in a Kairo 98 tab in Look. Doesn't go together with Themes, Plastic Menus or Command Bar. Kairo 0.4.0+. |
+| **Command Bar** | Right Shift opens a search bar instead of the ring: your ring and corner sections as big numbered tiles, and type to find any page, mod or setting. Kairo 0.4.0+. |
 | **Combat Effects** | Hit particles, kill effects, damage numbers, the edge flash and sound packs. Kairo 0.5.0+; Kairo Void has it built in. |
 | **Music** | Now Playing, the Music Visualiser and music emotes, on both editions. Kairo 0.5.0+. |
 
@@ -34,16 +32,17 @@ Kairo, Kairo Void or both, and press Play. Turn them off or uninstall them there
 and put it in your `mods` folder next to Kairo (0.3.0 or newer). To remove it, take it out again.
 
 A theme you have just installed is switched on for you once. Change it any time in the game, by picture: Right Shift →
-Visuals → **Theme** (Kairo Void: Visuals → Interface → Themes). The theme reaches the HUD too.
+Look → **Themes** (before Kairo 0.5.0: Visuals → Theme, or in Kairo Void Visuals → Interface → Themes). The theme
+reaches the HUD too.
 
 Some addons don't go together (Kairo 98 with Themes, Plastic Menus and Command Bar); the launcher won't turn on two at
 once and says why.
 
-In the Kairo Launcher addons are listed in groups: **Themes** (how Kairo looks: Plastic Menus, Themes, Kairo 98, Overload, Liquid Glass), **Effects**
+In the Kairo Launcher addons are listed in groups: **Themes** (how Kairo looks: Plastic Menus, Themes, Kairo 98), **Effects**
 (Animations, Combat Effects), **Fun** (Music) and **Tools** (Command Bar).
 
-The Command Bar is chosen in Visuals → **Ring** → Right Shift opens (Kairo Void: Visuals → Interface → Menu style);
-switch back to the ring there any time.
+The Command Bar is chosen in Look → **Ring and corners** → Right Shift opens (before Kairo 0.5.0: Visuals → Ring, or in
+Kairo Void Visuals → Interface → Menu style); switch back to the ring there any time.
 
 ## Fair play and privacy
 

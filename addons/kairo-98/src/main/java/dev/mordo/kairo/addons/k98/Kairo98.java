@@ -7,7 +7,7 @@ import dev.mordo.kairo.gui.Icon;
 /**
  * Kairo addon "Kairo 98": a late-90s desktop look for all of Kairo and Minecraft's menus ({@link Kairo98Theme}, which
  * is both the menu look and the HUD look, so it shows as one theme), a taskbar with a Start menu in place of the
- * ring ({@link StartMenu}), retro animations, and a tab of its own in Visuals with every option.
+ * ring ({@link StartMenu}), retro animations, and a tab of its own in Look with every option.
  */
 public final class Kairo98 implements KairoAddon {
 	private static Kairo98Theme theme;

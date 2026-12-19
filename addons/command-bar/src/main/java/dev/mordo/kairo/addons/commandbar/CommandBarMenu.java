@@ -142,7 +142,7 @@ final class CommandBarMenu implements HomeMenu {
 		if (hints.isOn()) {
 			String hint = searching()
 				? "↑ ↓  move     Enter  open     Tab  switch a mod on or off     Esc  clear"
-				: "Type to search     1-" + Math.max(1, menu.sections().size()) + "  open     Arrows + Enter  move and open     Esc  close";
+				: "Type to search     1-" + Math.clamp(sections(menu).size(), 1, 9) + "  open     Arrows + Enter  move and open     Esc  close";
 			float hy = searching() ? top + Math.min(VISIBLE_ROWS, Math.max(1, results.size())) * 58 + 24 : top + 10;
 			Fonts.drawCentered(g, Typeface.MONO_MEDIUM, hint, width / 2, hy, 11, Theme.text(0.45f, fade));
 		}
@@ -151,12 +151,13 @@ final class CommandBarMenu implements HomeMenu {
 	/** The ring sections as numbered tiles; returns the y under them. */
 	private float drawTiles(GuiGraphicsExtractor g, Context menu, float mx, float my, boolean mouseMoved, float x, float top, float w,
 							float fade, float dt, int accent) {
-		List<Item> sections = menu.sections();
+		List<Item> sections = sections(menu);
 		int n = sections.size();
-		int cols = n <= 4 ? n : (n + 1) / 2;
+		int cols = columns(menu);
 		float gap = 12;
 		float tw = (w - gap * (cols - 1)) / cols;
-		float th = 124;
+		// Lower tiles when the corners make a third row.
+		float th = (n + cols - 1) / Math.max(1, cols) > 2 ? 92 : 124;
 		selected = Math.clamp(selected, 0, Math.max(0, n - 1));
 		for (int i = 0; i < n; i++) {
 			float tx = x + (i % cols) * (tw + gap);
@@ -281,7 +282,7 @@ final class CommandBarMenu implements HomeMenu {
 		}
 		if (!searching() && codepoint >= '1' && codepoint <= '9') {
 			// With nothing typed, a number opens that tile (like the ring's number keys).
-			List<Item> sections = menu.sections();
+			List<Item> sections = sections(menu);
 			int index = codepoint - '1';
 			if (index < sections.size()) {
 				sections.get(index).open().run();
@@ -354,13 +355,30 @@ final class CommandBarMenu implements HomeMenu {
 		}
 	}
 
+	private static boolean noCorners;
+
+	/** The ring's sections, then (Kairo 0.5.0 and later) the ones in the ring screen's corners. */
+	static List<Item> sections(Context menu) {
+		List<Item> items = new java.util.ArrayList<>(menu.sections());
+		if (!noCorners) {
+			try {
+				items.addAll(menu.corners());
+			} catch (NoSuchMethodError older) {
+				// Kairo 0.4: no corners.
+				noCorners = true;
+			}
+		}
+		return items;
+	}
+
 	private static int columns(Context menu) {
-		int n = menu.sections().size();
-		return n <= 4 ? n : (n + 1) / 2;
+		int n = sections(menu).size();
+		// Up to 6 across: the ring's sections, then the corners'.
+		return n <= 4 ? n : Math.min(6, (n + 1) / 2);
 	}
 
 	private void move(Context menu, int by) {
-		int n = searching() ? results.size() : menu.sections().size();
+		int n = searching() ? results.size() : sections(menu).size();
 		if (n == 0) {
 			return;
 		}
@@ -373,7 +391,7 @@ final class CommandBarMenu implements HomeMenu {
 	}
 
 	private Item current(Context menu) {
-		List<Item> list = searching() ? results : menu.sections();
+		List<Item> list = searching() ? results : sections(menu);
 		return selected >= 0 && selected < list.size() ? list.get(selected) : null;
 	}
 
@@ -383,7 +401,7 @@ final class CommandBarMenu implements HomeMenu {
 			float[] b = boxes.get(i);
 			if (mx >= b[0] && mx <= b[0] + b[2] && my >= b[1] && my <= b[1] + b[3]) {
 				int index = b.length > 4 ? (int) b[4] : i;
-				Item item = (searching() ? results : menu.sections()).get(index);
+				Item item = (searching() ? results : sections(menu)).get(index);
 				selected = index;
 				if (button == 1 && item.toggle() != null) {
 					item.toggle().run();

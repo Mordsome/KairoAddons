@@ -74,7 +74,7 @@ final class Kairo98Theme implements MenuLook, HudLook {
 		return "Kairo 98";
 	}
 
-	/** Everything is in Kairo 98's own Visuals tab (registered there, not with the theme). */
+	/** Everything is in Kairo 98's own tab in Look (registered there, not with the theme). */
 	@Override
 	public List<Setting<?>> settings() {
 		return List.of();
