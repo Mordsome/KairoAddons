@@ -106,6 +106,15 @@ final class Kairo98Theme implements MenuLook, HudLook {
 
 	// ---- menus ----
 
+	/** A menu's title bar, drawn just above it. */
+	private static final float TITLE_BAR_H = 24;
+
+	/** Full screen menus leave the title bar on screen. */
+	@Override
+	public float roomAbove() {
+		return TITLE_BAR_H + 3;
+	}
+
 	@Override
 	public void panel(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int tint, int stroke, float strokeWidth, float opacity) {
 		Scheme s = s();
@@ -113,7 +122,7 @@ final class Kairo98Theme implements MenuLook, HudLook {
 		boolean coloured = coloured(tint) || coloured(stroke);
 		if (w > 400 && h > 240) {
 			// A whole menu: a window, with its title bar sitting just above it.
-			float bar = 24;
+			float bar = TITLE_BAR_H;
 			Win.raised(g, s, x - 3, y - bar - 3, w + 6, h + bar + 6, 1.5f, s.face, opacity);
 			Win.titleBar(g, s, x, y - bar, w, bar - 2, "Kairo", opacity, windowButtons);
 			windowButtonsAt = System.nanoTime();
