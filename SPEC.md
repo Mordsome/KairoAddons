@@ -27,7 +27,8 @@ A Fabric mod jar, built from this repository, that:
 
 - has the mod id `kairo-addon-<id>`, where `<id>` is the addon's id: lower-case letters, digits and dashes, starting
   with a letter or digit, at most 40 characters (`plastic-menus`);
-- is named `kairo-addon-<id>-<version>.jar`, with a `MAJOR.MINOR.PATCH` version;
+- is named `kairo-addon-<id>-<version>.jar`, with a `MAJOR.MINOR.PATCH` version (see "Jar names" below for a newer
+  Minecraft);
 - depends on `kairo` (both editions have that mod id) and on the Minecraft version it was built for;
 - names its entry class under the `kairo:addon` entrypoint, and says which sockets version it needs and which editions
   it is for:
@@ -57,6 +58,17 @@ Rules for every addon (MUST):
 
 These rules are what makes any set of addons work together: each one only adds entries to lists, and where only one
 entry can be in use at a time (the menu look), Kairo shows a chooser.
+
+### Jar names (fixed, never change them)
+
+| Jar | Name |
+|---|---|
+| For Minecraft 26.3 | `kairo-<version>.jar`, `kairo-void-<version>.jar`, `kairo-addon-<part>-<version>.jar` |
+| For any newer Minecraft | `kairo-mc26.4-<version>.jar`, `kairo-void-mc26.4-<version>.jar`, `kairo-addon-<part>-mc26.4-<version>.jar` |
+
+`26.4` is the Minecraft line (26.4.1 is on it too). Kairo 0.4.0's updater and launcher 0.2.0 don't check the Minecraft
+version, but they only match the first kind, so they never take a jar for a newer one. A name like
+`kairo-0.6.0+26.4.jar` would break that. Kairo and the launcher both have a test that runs the old rules over the new names.
 
 ### Kairo parts (since Kairo 0.5.0)
 
@@ -89,7 +101,7 @@ Package `dev.mordo.kairo.api`, version **1** (`Addons.API_VERSION`), in Kairo 0.
 | `AddonRegistrar.mod(Module)` | A mod in the Mods list (a `Module`, or a `HudElement` for the HUD), with its own settings. |
 | `AddonRegistrar.unlock(String)` | Kairo 0.4 only. Turned on a part of plain Kairo that only came with an addon: `animations` or `combat-effects`. Since Kairo 0.5.0 it does nothing except ask the player to update the old addon: the parts carry their own code (see "Kairo parts" in 2). |
 
-Since Kairo 0.4.1, two more parts of the sockets for looks that react to the player:
+Since Kairo 0.5.0, two more parts of the sockets for looks that react to the player:
 
 - `dev.mordo.kairo.api.Pointer`: where the cursor is (`x()`, `y()`, in GUI pixels) and whether the left button is
   held (`down()`, with where and when it went down: `downX()`, `downY()`, `downNanos()`), on Kairo's screens and on
@@ -99,13 +111,13 @@ Since Kairo 0.4.1, two more parts of the sockets for looks that react to the pla
   edges, with a thin colour fringe and a rim lit from the light point. Without a blurred world (the HUD, or no
   blur) it is drawn without the bending. It never calls a look.
 
-An addon that uses these says `"kairo": ">=0.4.1"`.
+An addon that uses these says `"kairo": ">=0.5.0"`.
 
-Since Kairo 0.4.2 a menu look may also ask for **click on release** (`MenuLook.clickOnRelease()`, default false):
+Since Kairo 0.5.0 a menu look may also ask for **click on release** (`MenuLook.clickOnRelease()`, default false):
 while it is in use and says true, a left click on a control (Kairo's controls, the ring's segments and Minecraft's own
 buttons) acts when the button is let go over the same control, and letting go elsewhere cancels it, so the look can
 squish and stretch a held control first. Sliders, text fields, drags, other buttons and keys are unchanged. An addon
-that needs it says `"kairo": ">=0.4.2"`, or offers it only on Kairo 0.4.2 and newer.
+that needs it says `"kairo": ">=0.5.0"`. (0.4.1 and 0.4.2 were never published: no addon may ask for them.)
 
 Kairo calls each addon's `KairoAddon.register(AddonRegistrar)` once at start-up, after its own mods are registered and
 before settings are loaded. Addons draw with Kairo's own helpers (`render.Shapes`, `render.Colors`, `gui.Theme`,
