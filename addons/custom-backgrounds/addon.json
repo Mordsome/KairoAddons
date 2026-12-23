@@ -1,0 +1,13 @@
+{
+  "id": "custom-backgrounds",
+  "name": "Custom Backgrounds",
+  "version": "1.0.0",
+  "summary": "15 moving backgrounds for the main menu that react to your mouse, your clicks and your music, plus your own pictures and GIFs.",
+  "description": "Water that ripples, fireflies that scatter, a wall of Minecraft blocks you can break, northern lights, a rainy window, fireworks, fish, planets and more, in place of the panorama. Your own pictures and GIFs can run as a slideshow, move with your mouse, and have rain, snow, fireflies, petals or dust in front. Every menu can have its own background. Pick one in the main menu's settings (the gear); the rest is in Look → Backgrounds. Reduce motion makes them stand still.",
+  "editions": ["kairo", "void"],
+  "api": 1,
+  "kairo": ">=0.5.0",
+  "minecraft": "~26.3",
+  "group": "themes",
+  "tags": ["backgrounds", "wallpaper", "menus", "main menu", "gif", "animated"]
+}
