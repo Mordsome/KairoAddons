@@ -4,6 +4,7 @@ import dev.mordo.kairo.api.AddonRegistrar;
 import dev.mordo.kairo.api.KairoAddon;
 import dev.mordo.kairo.core.settings.Choice;
 import dev.mordo.kairo.core.settings.ChoiceSetting;
+import dev.mordo.kairo.core.settings.Setting;
 import dev.mordo.kairo.gui.Icon;
 import dev.mordo.kairo.gui.main.MainMenuScreen;
 import dev.mordo.kairo.gui.main.MainMenuSettingsScreen;
@@ -38,9 +39,13 @@ public final class CustomBackgrounds implements KairoAddon {
 		ChoiceSetting singleplayer = choice(kairo, "singleplayer", "Singleplayer");
 		ChoiceSetting multiplayer = choice(kairo, "multiplayer", "Multiplayer");
 		ChoiceSetting options = choice(kairo, "options", "Options");
-		ChoiceSetting kairoMenu = choice(kairo, "kairo", "Kairo's menu").description("When you open it from the main menu. In a world you see the world");
+		ChoiceSetting kairoMenu = choice(kairo, "kairo", "Behind Kairo's menu").description("When you open it from the main menu");
 		singleplayer.description("The main menu's own background is in its settings: the gear on the main menu");
-		kairo.visualsTab("Backgrounds", Icon.IMAGE, List.of(singleplayer, multiplayer, options, kairoMenu));
+		OnMenus menus = new OnMenus(kairo);
+		List<Setting<?>> page = new ArrayList<>(menus.settings());
+		page.addAll(List.of(singleplayer, multiplayer, options, kairoMenu));
+		kairo.visualsTab("Backgrounds", Icon.IMAGE, page);
+		kairo.menuBackdrops(menus);
 
 		kairo.backgroundFor(screen -> {
 			if (screen instanceof SelectWorldScreen || screen instanceof CreateWorldScreen) {

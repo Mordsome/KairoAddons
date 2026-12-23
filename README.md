@@ -14,7 +14,7 @@ Every addon works on both editions unless it says otherwise, and any set of addo
 | **Themes** | Four themes for all of Kairo: Glass, Minimal, Retro and Neon, on the main menu, the pause menu, the ring, every menu and control, and the HUD. Picked from pictures. Retro's frames come in Minecraft's purple, your colour, gold, green, red or aqua. Kairo 0.4.0+. |
 | **Kairo 98** | All of Kairo as a late-90s desktop: grey bevelled windows with blue title bars, a teal desktop, a taskbar with a Start menu instead of the ring, and Minecraft's own inventories, hotbar, hearts and experience bar to match. Several colour schemes, two HUD box styles, choppy retro hit and mining animations and its own start-up screen, all in a Kairo 98 tab in Look. Doesn't go together with Themes, Plastic Menus or Command Bar. Kairo 0.4.0+. |
 | **Command Bar** | Right Shift opens a search bar instead of the ring: your ring and corner sections as big numbered tiles, and type to find any page, mod or setting. Kairo 0.4.0+. |
-| **Custom Backgrounds** | 15 moving backgrounds for the main menu that react to your mouse, your clicks and your music: water, fireflies, a wall of blocks you can break, northern lights, a rainy window, fireworks, fish and more. Your own pictures and GIFs too, as a slideshow and with rain, snow or petals in front, and a background of its own for every menu. Kairo 0.5.0+. |
+| **Custom Backgrounds** | 15 moving backgrounds for the main menu that react to your mouse, your clicks and your music: water, fireflies, a wall of blocks you can break, northern lights, a rainy window, fireworks, fish and more. Your own pictures and GIFs too, as a slideshow and with rain, snow or petals in front, and a background of its own for every menu, including Kairo's own windows, the ring, the pause menu and your inventory. Kairo 0.5.0+. |
 | **Combat Effects** | Hit particles, kill effects, damage numbers, the edge flash and sound packs. Kairo 0.5.0+; Kairo Void has it built in. |
 | **Music** | Now Playing, the Music Visualiser and music emotes, on both editions. Kairo 0.5.0+. |
 
@@ -43,7 +43,7 @@ In the Kairo Launcher addons are listed in groups: **Themes** (how Kairo looks: 
 (Animations, Combat Effects), **Fun** (Music) and **Tools** (Command Bar).
 
 Custom Backgrounds is chosen on the main menu: the gear, then Background. Its options are right under the pictures, and
-a background per menu is in Look → **Backgrounds**.
+a background per menu, or on Kairo's own windows, is in Look → **Backgrounds**.
 
 The Command Bar is chosen in Look → **Ring and corners** → Right Shift opens (before Kairo 0.5.0: Visuals → Ring, or in
 Kairo Void Visuals → Interface → Menu style); switch back to the ring there any time.
