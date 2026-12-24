@@ -3,7 +3,8 @@
 Official addons for [Kairo and Kairo Void](https://github.com/Mordsome/Kairo): small extras you add on top of the
 client, like a different look for the menus. Free, open source, by Mordsome.
 
-Every addon works on both editions unless it says otherwise, and any set of addons works together.
+Every addon works on both editions unless it says otherwise, on Minecraft 26.3 and 26.4, and any set of addons works
+together.
 
 ## Addons
 
@@ -30,7 +31,8 @@ with the addon. Kairo Void has Animations and Combat Effects built in; Music is 
 Kairo, Kairo Void or both, and press Play. Turn them off or uninstall them there too.
 
 **By hand:** download the addon's jar from the [latest release](https://github.com/Mordsome/KairoAddons/releases/latest)
-and put it in your `mods` folder next to Kairo (0.3.0 or newer). To remove it, take it out again.
+and put it in your `mods` folder next to Kairo (0.3.0 or newer). Most addons are one jar for every Minecraft; Animations,
+Combat Effects and Music have one for 26.4 with `-mc26.4-` in its name. To remove it, take it out again.
 
 A theme you have just installed is switched on for you once. Change it any time in the game, by picture: Right Shift →
 Look → **Themes** (before Kairo 0.5.0: Visuals → Theme, or in Kairo Void Visuals → Interface → Themes). The theme
