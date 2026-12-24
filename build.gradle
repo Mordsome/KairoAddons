@@ -7,10 +7,24 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
 
-// Addons are compiled against Kairo's own jar: put kairo-<version>.jar (from Mordsome/Kairo's releases) in libs/.
+// Which Minecraft to build for: 26.3, or -Pmc=26.4 for the jars of addons that need one of their own there (SPEC.md,
+// "builds"). Those go into build/mc26.4, and ./gradlew catalogue picks them up.
+def plainLine = '26.3'
+def mcLine = project.mc
+def minecraftVersion = findProperty("minecraft_${mcLine}")
+if (!minecraftVersion) {
+	throw new GradleException("No minecraft_${mcLine} in gradle.properties")
+}
+def mcTag = mcLine == plainLine ? '' : "-mc${mcLine}"
+
+// Addons are compiled against Kairo's own jar: put kairo-<version>.jar (from Mordsome/Kairo's releases) in libs/, and
+// kairo-mc26.4-<version>.jar for -Pmc=26.4.
 def kairoJars = fileTree('libs') {
-	include 'kairo-*.jar'
+	include mcLine == plainLine ? 'kairo-*.jar' : "kairo-mc${mcLine}-*.jar"
 	exclude 'kairo-void-*.jar', '*-sources.jar'
+	if (mcLine == plainLine) {
+		exclude 'kairo-mc*.jar'
+	}
 }
 
 subprojects {
@@ -19,14 +33,25 @@ subprojects {
 	def info = new JsonSlurper().parse(file('addon.json'))
 	group = 'dev.mordo.kairo.addons'
 	version = info.version
+	// Without a build of its own for this Minecraft, an addon has nothing to make here.
+	def minecraftRange = mcLine == plainLine ? info.minecraft : info.builds?.get(mcLine)
+	if (minecraftRange == null) {
+		tasks.configureEach { enabled = false }
+	}
+	if (mcLine != plainLine) {
+		layout.buildDirectory = file("build/mc${mcLine}")
+	}
 
 	base {
-		archivesName = "kairo-addon-${info.id}"
+		archivesName = "kairo-addon-${info.id}${mcTag}"
 	}
+
+	// Code for this Minecraft only, next to the shared code in src/main.
+	sourceSets.main.java.srcDir("src/mc${mcLine}/java")
 
 	dependencies {
 		// 26.x ships unobfuscated, so there is no mappings line.
-		minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+		minecraft "com.mojang:minecraft:${minecraftVersion}"
 		implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
 		compileOnly kairoJars
 	}
@@ -42,7 +67,7 @@ subprojects {
 			editions   : JsonOutput.toJson(info.editions),
 			conflicts  : JsonOutput.toJson(info.conflicts ?: []),
 			kairo      : info.kairo,
-			minecraft  : info.minecraft
+			minecraft  : minecraftRange ?: info.minecraft
 		]
 		inputs.properties(values)
 		filesMatching('fabric.mod.json') {
@@ -73,6 +98,7 @@ tasks.register('catalogue') {
 	def entries = subprojects.collect { sub ->
 		def info = new JsonSlurper().parse(sub.file('addon.json'))
 		[info: info, jar: sub.layout.buildDirectory.file("libs/kairo-addon-${info.id}-${info.version}.jar").get().asFile,
+		 line: { String line -> sub.file("build/mc${line}/libs/kairo-addon-${info.id}-mc${line}-${info.version}.jar") },
 		 icon: sub.file('icon.png'), preview: sub.file('preview.jpg'), part: false]
 	}
 	// Kairo parts (SPEC.md, "Kairo parts"): built in Mordsome/Kairo and published on Kairo's own release. Put those
@@ -82,21 +108,24 @@ tasks.register('catalogue') {
 	entries += file('addons').listFiles().findAll { new File(it, 'addon.json').exists() }.collect { dir ->
 		def info = new JsonSlurper().parse(new File(dir, 'addon.json'))
 		info.from == 'kairo-release' ? [info: info, jar: new File(partsDir, "kairo-addon-${info.id}-${info.version}.jar"),
+										 line: { String line -> new File(partsDir, "kairo-addon-${info.id}-mc${line}-${info.version}.jar") },
 										 icon: new File(dir, 'icon.png'), preview: new File(dir, 'preview.jpg'), part: true] : null
 	}.findAll { it != null }
 	def allowMissingParts = providers.gradleProperty('allowMissingParts').isPresent()
 	def outDir = layout.buildDirectory.dir('release').get().asFile
 
 	doLast {
+		if (mcLine != plainLine) {
+			throw new GradleException("Run ./gradlew build -Pmc=${mcLine}, then ./gradlew catalogue without -Pmc")
+		}
 		def sha256 = { File f ->
 			MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
 		}
 		// A part's jar must be the one on Kairo's release (its SHA256SUMS.txt) and say it is this part, at this
 		// version, for this Kairo.
 		def partSums = new File(partsDir, 'SHA256SUMS.txt')
-		def checkPart = { Map e ->
+		def checkPart = { Map e, File jar ->
 			def info = e.info
-			File jar = e.jar
 			if (!jar.exists()) {
 				if (allowMissingParts) {
 					println "WARNING: Kairo part '${info.id}' left out: no ${jar.name} in libs/parts/ (-PallowMissingParts)"
@@ -129,7 +158,7 @@ tasks.register('catalogue') {
 		outDir.deleteDir()
 		outDir.mkdirs()
 		def listed = []
-		entries.findAll { !it.part || checkPart(it) }.sort { it.info.id }.each { e ->
+		entries.findAll { !it.part || checkPart(it, it.jar) }.sort { it.info.id }.each { e ->
 			def info = e.info
 			def jarOut = new File(outDir, e.jar.name)
 			jarOut.bytes = e.jar.bytes
@@ -150,6 +179,31 @@ tasks.register('catalogue') {
 				conflicts  : info.conflicts ?: [],
 				tags       : info.tags ?: []
 			]
+			// A jar of its own for a newer Minecraft (SPEC.md, "builds"): its name and its range must agree.
+			if (info.builds) {
+				entry.builds = info.builds.collectEntries { line, range ->
+					File jar = e.line(line)
+					if (!(line ==~ /\d+\.\d+/) || line == plainLine || range != "~${line}".toString()) {
+						throw new GradleException("Addon '${info.id}': builds needs a newer Minecraft line and its range, like \"26.4\": \"~26.4\"")
+					}
+					if (!jar.exists()) {
+						throw new GradleException("Addon '${info.id}': no ${jar.name}. " +
+							(e.part ? "Put it in libs/parts/" : "Run ./gradlew build -Pmc=${line} first"))
+					}
+					if (e.part) {
+						checkPart(e, jar)
+					}
+					def inside = new java.util.zip.ZipFile(jar).withCloseable { zip ->
+						new JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+					}
+					if (inside.depends?.minecraft != range || inside.version != info.version) {
+						throw new GradleException("Addon '${info.id}': ${jar.name} is ${inside.version} for Minecraft ${inside.depends?.minecraft}, not ${info.version} for ${range}")
+					}
+					def out = new File(outDir, jar.name)
+					out.bytes = jar.bytes
+					[(line): [file: out.name, sha256: sha256(out), size: out.length(), minecraft: range]]
+				}
+			}
 			if (e.icon.exists()) {
 				def iconOut = new File(outDir, "${info.id}.png")
 				iconOut.bytes = e.icon.bytes

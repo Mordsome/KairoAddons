@@ -220,9 +220,38 @@ catalogue. `./gradlew catalogue` builds its files into `build/release/`:
 - `preview`: a picture of the addon in use, shown big in the launcher's Addons page. A real in-game screenshot, 16:9
   (1280 x 720 or 1920 x 1080), JPEG, at most 2 MB, listed in `SHA256SUMS.txt` like every other file. A reader that
   can't check it, or gets anything but a PNG or JPEG, shows a plain placeholder instead. Since addons-2.
-- `icon`, `preview`, `group`, `conflicts` and `tags` may be missing. Unknown fields MUST be ignored, so the catalogue can grow.
+- `builds`: jars of the addon's own for newer Minecraft lines, by line (see "More than one Minecraft" below). May be
+  missing (none). Since launcher 0.4.0.
+- `icon`, `preview`, `group`, `conflicts`, `builds` and `tags` may be missing. Unknown fields MUST be ignored, so the catalogue can grow.
 - A catalogue with a `schema` the reader doesn't know MUST be treated as "no catalogue" (keep what is installed, offer
   nothing new).
+
+### More than one Minecraft (since launcher 0.4.0)
+
+`file`, `sha256`, `size` and `minecraft` always describe the jar for **Minecraft 26.3**, for good: launcher 0.2.0 and
+0.3.0 know nothing else. An addon reaches a newer Minecraft in one of two ways, and only **after it has been tested
+there**:
+
+- **One jar for both**, when the same jar works: its `minecraft` range covers both (`">=26.3 <26.5"`), and there are no
+  `builds`.
+- **A jar of its own per line**, when it doesn't: `builds` in the catalogue, next to the 26.3 fields.
+
+```json
+"file": "kairo-addon-plastic-menus-1.2.0.jar", "sha256": "<hex>", "size": 30732, "minecraft": "~26.3",
+"builds": {
+  "26.4": { "file": "kairo-addon-plastic-menus-mc26.4-1.2.0.jar", "sha256": "<hex>", "size": 30801, "minecraft": "~26.4" }
+}
+```
+
+- The key is the Minecraft line, the file is named as in "Jar names" (section 2), and the mod id and version inside are
+  the same as in the 26.3 jar: it is one addon with one version, one entry in the list and one choice for the player.
+- The jar in `builds` must be in `SHA256SUMS.txt` with the same hash, like every file. A reader leaves out a build that
+  doesn't check out and keeps the addon.
+- A build may be added later without a new version. A launcher that has the addon without it offers it as an update.
+- In this repository, `addon.json` says `"builds": { "26.4": "~26.4" }`. `./gradlew build -Pmc=26.4` makes those jars
+  (code for that Minecraft only goes in the addon's `src/mc26.4/java`; what 26.3 needs instead in `src/mc26.3/java`),
+  and `./gradlew catalogue` then lists them, and fails if one is missing or its range is wrong. For a Kairo part the jar
+  comes from Kairo's release.
 
 Release tags are `addons-<number>` (`addons-1`, `addons-2`, ...). Drafts and pre-releases are not catalogues.
 
@@ -246,6 +275,8 @@ Release tags are `addons-<number>` (`addons-1`, `addons-2`, ...). Drafts and pre
   the launcher's own data folder (SHOULD: `addons/kairo-addon-<id>-<version>.jar`), not inside any install.
 - **Update**: when the catalogue has a newer version of an installed addon, download it the same way and delete the old
   jar once the new one has verified. SHOULD happen together with "Keep Kairo updated".
+- An addon with `builds` is installed with all its jars, so it works in every install; updating and uninstalling treat
+  them as one.
 - **Uninstall** deletes the jar and the launcher's record of it. Options the player set inside the game stay in that
   install's Kairo settings and are simply unused; they come back if the addon is installed again.
 - An installed addon that has left the catalogue stays installed and usable, marked as no longer listed.
@@ -282,7 +313,8 @@ switched on for that install's edition, and **compatible** with it. Compatible m
 
 - the addon's `editions` includes the install's edition;
 - the install's Kairo version satisfies the addon's `kairo` range;
-- the install's Minecraft version satisfies its `minecraft` range;
+- the install's Minecraft version satisfies its `minecraft` range, or that of the jar in `builds` for that Minecraft
+  line: then that jar is the one to load;
 - the addon's `api` is not higher than the sockets version of that Kairo (Kairo 0.3.x has 1; when in doubt, the `kairo`
   range decides).
 

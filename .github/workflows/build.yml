@@ -33,12 +33,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p libs/parts kairo-release
-          gh release download --repo Mordsome/Kairo --dir kairo-release --pattern 'kairo-[0-9]*.jar' --pattern 'kairo-addon-*.jar' --pattern 'SHA256SUMS.txt'
+          gh release download --repo Mordsome/Kairo --dir kairo-release --pattern 'kairo-[0-9]*.jar' --pattern 'kairo-mc*.jar' --pattern 'kairo-addon-*.jar' --pattern 'SHA256SUMS.txt'
           (cd kairo-release && sha256sum --check --ignore-missing SHA256SUMS.txt)
           cp kairo-release/kairo-[0-9]*.jar libs/
+          cp kairo-release/kairo-mc*.jar libs/ 2>/dev/null || echo "This Kairo release is for Minecraft 26.3 only"
           # Animations, Combat Effects and Music are built in Mordsome/Kairo: the catalogue lists them from these jars
           # and checks them against the same SHA256SUMS.txt.
           cp kairo-release/kairo-addon-*.jar kairo-release/SHA256SUMS.txt libs/parts/
+
+      - name: Build the jars for newer Minecraft versions (addons with "builds" in their addon.json)
+        run: |
+          for mc in $(jq -r '.builds // {} | keys[]' addons/*/addon.json | sort -u); do
+            ./gradlew build "-Pmc=$mc"
+          done
 
       - name: Build every addon and the catalogue
         run: ./gradlew catalogue
